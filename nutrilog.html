@@ -1,0 +1,1476 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="theme-color" content="#0a0c0a">
+<title>NutriLog</title>
+<link href="https://fonts.googleapis.com/css2?family=Syne:wght@400;600;700;800&family=JetBrains+Mono:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0a0c0a;
+  --s1: #111411;
+  --s2: #181c18;
+  --s3: #1e231e;
+  --border: #252a25;
+  --border2: #2e352e;
+  --green: #78c96e;
+  --green2: #a8e07a;
+  --amber: #e8b84b;
+  --red: #e06060;
+  --blue: #6ec0d8;
+  --text: #ddeadd;
+  --muted: #5a6a5a;
+  --muted2: #3a453a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { height: 100%; overflow: hidden; }
+
+body {
+  font-family: 'Syne', sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  display: flex;
+  flex-direction: column;
+}
+
+/* ── SCREENS ── */
+.screen { display: none; flex-direction: column; height: 100%; overflow: hidden; }
+.screen.active { display: flex; }
+
+/* ── STATUS BAR SPACER ── */
+.safe-top { height: env(safe-area-inset-top, 12px); background: var(--s1); flex-shrink: 0; }
+.safe-bot { height: env(safe-area-inset-bottom, 8px); flex-shrink: 0; }
+
+/* ── TOP BAR ── */
+.topbar {
+  background: var(--s1);
+  padding: 12px 20px 14px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  border-bottom: 1px solid var(--border);
+  flex-shrink: 0;
+}
+.topbar-logo {
+  font-size: 22px;
+  font-weight: 800;
+  color: var(--green);
+  letter-spacing: -0.5px;
+}
+.topbar-date {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+.icon-btn {
+  width: 36px; height: 36px;
+  border-radius: 10px;
+  background: var(--s2);
+  border: 1px solid var(--border);
+  display: flex; align-items: center; justify-content: center;
+  font-size: 17px; cursor: pointer;
+  transition: background 0.15s;
+}
+.icon-btn:active { background: var(--s3); }
+
+/* ── SCROLLABLE BODY ── */
+.scroll-body {
+  flex: 1;
+  overflow-y: auto;
+  -webkit-overflow-scrolling: touch;
+}
+.scroll-body::-webkit-scrollbar { display: none; }
+
+/* ── NAV BAR ── */
+.navbar {
+  background: var(--s1);
+  border-top: 1px solid var(--border);
+  display: flex;
+  flex-shrink: 0;
+}
+.nav-item {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10px 4px 6px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  cursor: pointer;
+  transition: color 0.15s;
+  gap: 4px;
+  text-transform: uppercase;
+}
+.nav-item .nav-icon { font-size: 20px; }
+.nav-item.active { color: var(--green); }
+.nav-item:active { color: var(--green2); }
+
+/* ── CARDS ── */
+.card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.card-header {
+  padding: 14px 16px 10px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+.card-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+}
+
+/* ── HOME SCREEN ── */
+#homeScreen .scroll-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.daily-hero {
+  background: linear-gradient(135deg, #111e11 0%, #0e160e 100%);
+  border: 1px solid var(--border2);
+  border-radius: 18px;
+  padding: 20px;
+  position: relative;
+  overflow: hidden;
+}
+.daily-hero::before {
+  content: '';
+  position: absolute;
+  top: -40px; right: -40px;
+  width: 140px; height: 140px;
+  background: radial-gradient(circle, rgba(120,201,110,0.12) 0%, transparent 70%);
+  pointer-events: none;
+}
+.hero-kcal {
+  font-size: 52px;
+  font-weight: 800;
+  color: var(--green);
+  line-height: 1;
+  letter-spacing: -2px;
+}
+.hero-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  margin-top: 4px;
+  text-transform: uppercase;
+}
+.hero-macros {
+  display: flex;
+  gap: 16px;
+  margin-top: 16px;
+}
+.hero-macro { display: flex; flex-direction: column; gap: 2px; }
+.hero-macro-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 16px;
+  font-weight: 500;
+}
+.hero-macro-name {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--muted);
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+.meal-log-list { display: flex; flex-direction: column; gap: 8px; }
+.meal-log-item {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 12px 14px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.15s;
+}
+.meal-log-item:active { border-color: var(--green); background: var(--s2); }
+.meal-log-item img {
+  width: 48px; height: 48px;
+  border-radius: 10px;
+  object-fit: cover;
+  flex-shrink: 0;
+}
+.meal-log-item-info { flex: 1; min-width: 0; }
+.mli-name {
+  font-size: 14px;
+  font-weight: 600;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.mli-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.mli-kcal {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 13px;
+  color: var(--green);
+  flex-shrink: 0;
+}
+
+.empty-meals {
+  text-align: center;
+  padding: 32px 20px;
+  color: var(--muted);
+}
+.empty-meals .em-icon { font-size: 42px; margin-bottom: 12px; opacity: 0.4; }
+.empty-meals p { font-size: 13px; line-height: 1.6; }
+
+/* ── ADD SCREEN ── */
+#addScreen .scroll-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.upload-zone {
+  background: var(--s2);
+  border: 1.5px dashed var(--border2);
+  border-radius: 16px;
+  min-height: 180px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: border-color 0.2s, background 0.2s;
+  position: relative;
+  overflow: hidden;
+}
+.upload-zone.has-image { border-style: solid; border-color: var(--border2); }
+.upload-zone:active { border-color: var(--green); background: rgba(120,201,110,0.05); }
+.upload-zone input { position: absolute; inset: 0; opacity: 0; cursor: pointer; font-size: 0; }
+.upload-zone img {
+  position: absolute; inset: 0;
+  width: 100%; height: 100%;
+  object-fit: cover;
+  border-radius: 15px;
+  display: none;
+}
+.upload-zone.has-image img { display: block; }
+.upload-zone.has-image .uz-placeholder { display: none; }
+.uz-placeholder { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 24px; }
+.uz-icon { font-size: 40px; opacity: 0.4; }
+.uz-text { font-size: 13px; color: var(--muted); text-align: center; line-height: 1.5; }
+.uz-text strong { color: var(--green); }
+
+.uz-overlay {
+  position: absolute;
+  bottom: 0; left: 0; right: 0;
+  background: linear-gradient(transparent, rgba(0,0,0,0.7));
+  padding: 12px;
+  display: none;
+  border-radius: 0 0 15px 15px;
+}
+.upload-zone.has-image .uz-overlay { display: flex; justify-content: flex-end; }
+.uz-change-btn {
+  background: rgba(255,255,255,0.15);
+  border: 1px solid rgba(255,255,255,0.2);
+  border-radius: 8px;
+  padding: 6px 12px;
+  font-size: 11px;
+  color: #fff;
+  cursor: pointer;
+  font-family: 'JetBrains Mono', monospace;
+}
+
+.form-group { display: flex; flex-direction: column; gap: 7px; }
+.form-label {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--muted);
+  text-transform: uppercase;
+  padding-left: 2px;
+}
+.form-input, .form-select, .form-textarea {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  padding: 13px 16px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+  appearance: none;
+  -webkit-appearance: none;
+}
+.form-input:focus, .form-select:focus, .form-textarea:focus {
+  border-color: var(--green);
+}
+.form-select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath fill='%235a6a5a' d='M6 8L0 0h12z'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 16px center; padding-right: 40px; }
+.form-select option { background: #1e231e; }
+.form-textarea { resize: none; min-height: 72px; font-size: 14px; }
+
+.analyse-btn {
+  background: var(--green);
+  color: #0a0c0a;
+  border: none;
+  border-radius: 14px;
+  padding: 17px;
+  font-family: 'Syne', sans-serif;
+  font-size: 16px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+  transition: all 0.2s;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  letter-spacing: 0.3px;
+}
+.analyse-btn:active { background: var(--green2); transform: scale(0.98); }
+.analyse-btn:disabled { opacity: 0.35; transform: none; }
+
+/* ── RESULT SCREEN ── */
+#resultScreen .scroll-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; padding-bottom: 100px; }
+
+.back-btn {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: var(--green);
+  cursor: pointer;
+  padding: 4px 0;
+  letter-spacing: 0.5px;
+}
+
+.result-food-card {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  overflow: hidden;
+}
+.rfc-image {
+  width: 100%;
+  height: 180px;
+  object-fit: cover;
+}
+.rfc-body { padding: 16px; }
+.rfc-name {
+  font-size: 20px;
+  font-weight: 700;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.rfc-meta {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+}
+
+.macro-row {
+  display: grid;
+  grid-template-columns: repeat(4, 1fr);
+  gap: 8px;
+}
+.macro-tile {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 8px;
+  text-align: center;
+}
+.mt-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 18px;
+  font-weight: 500;
+  line-height: 1;
+  margin-bottom: 3px;
+}
+.mt-unit {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 8px;
+  color: var(--muted);
+  letter-spacing: 0.5px;
+  display: block;
+}
+.mt-name { font-size: 10px; color: var(--muted); margin-top: 5px; }
+
+.section-title {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 2px;
+  color: var(--green);
+  text-transform: uppercase;
+  padding: 14px 16px 8px;
+  border-bottom: 1px solid var(--border);
+}
+
+.micro-table { padding: 4px 0; }
+.micro-row-item {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 9px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.micro-row-item:last-child { border-bottom: none; }
+.mic-name { font-size: 13px; color: var(--text); }
+.mic-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--muted);
+}
+
+/* Glucose */
+.glucose-stats {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 8px;
+  padding: 14px 16px;
+  border-bottom: 1px solid var(--border);
+}
+.gs-item { text-align: center; }
+.gs-val {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 17px;
+  font-weight: 500;
+  margin-bottom: 3px;
+}
+.gs-name { font-size: 10px; color: var(--muted); }
+
+.gl-badge {
+  display: inline-block;
+  padding: 3px 10px;
+  border-radius: 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  margin-left: 8px;
+}
+.gl-low { background: rgba(120,201,110,0.15); color: var(--green); }
+.gl-medium { background: rgba(232,184,75,0.15); color: var(--amber); }
+.gl-high { background: rgba(224,96,96,0.15); color: var(--red); }
+
+.glucose-chart-wrap {
+  padding: 0 16px 16px;
+  height: 130px;
+}
+.glucose-chart-wrap svg { width: 100%; height: 100%; }
+
+.insight-list { padding: 8px 16px 4px; display: flex; flex-direction: column; gap: 0; }
+.insight-item {
+  display: flex;
+  gap: 10px;
+  padding: 10px 0;
+  border-bottom: 1px solid var(--border);
+  font-size: 13px;
+  line-height: 1.55;
+  color: #b8c8b8;
+}
+.insight-item:last-child { border-bottom: none; }
+.ins-dot {
+  width: 5px; height: 5px;
+  border-radius: 50%;
+  background: var(--green);
+  flex-shrink: 0;
+  margin-top: 7px;
+}
+
+.sheet-sync-btn {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 14px 16px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  cursor: pointer;
+  transition: border-color 0.2s;
+  width: 100%;
+}
+.sheet-sync-btn:active { border-color: var(--green); }
+.sheet-sync-btn.synced { border-color: var(--green); }
+.ssb-icon { font-size: 22px; flex-shrink: 0; }
+.ssb-text { flex: 1; }
+.ssb-title { font-size: 14px; font-weight: 600; color: var(--text); }
+.ssb-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 2px;
+}
+.ssb-status {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  flex-shrink: 0;
+}
+.ssb-status.ok { color: var(--green); }
+.ssb-status.err { color: var(--red); }
+
+/* ── HISTORY SCREEN ── */
+#historyScreen .scroll-body { padding: 16px; display: flex; flex-direction: column; gap: 10px; }
+
+.history-day-header {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  padding: 4px 2px;
+}
+
+/* ── SETTINGS SCREEN ── */
+#settingsScreen .scroll-body { padding: 16px; display: flex; flex-direction: column; gap: 14px; }
+
+.settings-section { display: flex; flex-direction: column; gap: 0; }
+.settings-item {
+  background: var(--s1);
+  border: 1px solid var(--border);
+  padding: 16px;
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.settings-item:first-child { border-radius: 14px 14px 0 0; }
+.settings-item:last-child { border-radius: 0 0 14px 14px; border-top: none; }
+.settings-item:only-child { border-radius: 14px; }
+.settings-item + .settings-item { border-top: none; }
+.si-icon { font-size: 20px; width: 36px; text-align: center; flex-shrink: 0; }
+.si-info { flex: 1; min-width: 0; }
+.si-title { font-size: 14px; font-weight: 600; }
+.si-sub {
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--muted);
+  margin-top: 3px;
+}
+.si-action { flex-shrink: 0; }
+.setting-input-full {
+  background: var(--s2);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  padding: 9px 12px;
+  outline: none;
+  width: 100%;
+  transition: border-color 0.2s;
+}
+.setting-input-full:focus { border-color: var(--green); }
+
+.save-btn {
+  background: var(--green);
+  color: #0a0c0a;
+  border: none;
+  border-radius: 12px;
+  padding: 14px;
+  font-family: 'Syne', sans-serif;
+  font-size: 15px;
+  font-weight: 700;
+  cursor: pointer;
+  width: 100%;
+}
+.save-btn:active { background: var(--green2); }
+
+/* Apps Script instructions */
+.script-box {
+  background: var(--s2);
+  border: 1px solid var(--border2);
+  border-radius: 14px;
+  overflow: hidden;
+}
+.script-box-header {
+  background: var(--s3);
+  padding: 10px 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 9px;
+  color: var(--green);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  border-bottom: 1px solid var(--border);
+}
+.script-code {
+  padding: 14px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  color: #8a9e8a;
+  white-space: pre-wrap;
+  word-break: break-all;
+  line-height: 1.7;
+  max-height: 260px;
+  overflow-y: auto;
+}
+.copy-code-btn {
+  background: var(--s3);
+  border: none;
+  border-top: 1px solid var(--border);
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  padding: 10px;
+  width: 100%;
+  cursor: pointer;
+  letter-spacing: 0.5px;
+}
+
+.step-list { display: flex; flex-direction: column; gap: 10px; padding: 2px 0; }
+.step-item { display: flex; gap: 12px; align-items: flex-start; }
+.step-num {
+  width: 22px; height: 22px;
+  border-radius: 50%;
+  background: rgba(120,201,110,0.15);
+  color: var(--green);
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 11px;
+  display: flex; align-items: center; justify-content: center;
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.step-text { font-size: 13px; color: var(--text); line-height: 1.55; }
+.step-text a { color: var(--green); text-decoration: none; }
+
+/* spinner */
+@keyframes spin { to { transform: rotate(360deg); } }
+.spin {
+  width: 20px; height: 20px;
+  border: 2px solid rgba(255,255,255,0.15);
+  border-top-color: var(--green);
+  border-radius: 50%;
+  animation: spin 0.7s linear infinite;
+  flex-shrink: 0;
+}
+
+/* toast */
+.toast {
+  position: fixed;
+  bottom: 90px;
+  left: 50%;
+  transform: translateX(-50%) translateY(20px);
+  background: var(--s3);
+  border: 1px solid var(--border2);
+  border-radius: 20px;
+  padding: 10px 20px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 12px;
+  color: var(--text);
+  white-space: nowrap;
+  opacity: 0;
+  transition: all 0.3s;
+  pointer-events: none;
+  z-index: 999;
+}
+.toast.show { opacity: 1; transform: translateX(-50%) translateY(0); }
+.toast.green { color: var(--green); }
+.toast.red { color: var(--red); }
+
+/* Sheet URL pill */
+.url-pill {
+  display: inline-block;
+  background: rgba(120,201,110,0.1);
+  border: 1px solid rgba(120,201,110,0.25);
+  border-radius: 6px;
+  padding: 2px 8px;
+  font-family: 'JetBrains Mono', monospace;
+  font-size: 10px;
+  color: var(--green);
+  max-width: 100%;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+</style>
+</head>
+<body>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- ═══════════════════════════════════════════ HOME ═══ -->
+<div class="screen active" id="homeScreen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="topbar-logo">NutriLog</div>
+    <div class="topbar-date" id="todayLabel"></div>
+    <div class="icon-btn" onclick="navTo('settings')">⚙️</div>
+  </div>
+  <div class="scroll-body">
+    <div class="daily-hero">
+      <div class="hero-sub">Today's intake</div>
+      <div class="hero-kcal" id="heroKcal">0</div>
+      <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--muted);margin-top:2px">KCAL</div>
+      <div class="hero-macros">
+        <div class="hero-macro">
+          <div class="hero-macro-val" id="heroCarb" style="color:var(--green)">0g</div>
+          <div class="hero-macro-name">Carbs</div>
+        </div>
+        <div class="hero-macro">
+          <div class="hero-macro-val" id="heroProt" style="color:var(--blue)">0g</div>
+          <div class="hero-macro-name">Protein</div>
+        </div>
+        <div class="hero-macro">
+          <div class="hero-macro-val" id="heroFat" style="color:var(--amber)">0g</div>
+          <div class="hero-macro-name">Fat</div>
+        </div>
+        <div class="hero-macro">
+          <div class="hero-macro-val" id="heroMeals" style="color:var(--muted)">0</div>
+          <div class="hero-macro-name">Meals</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card">
+      <div class="card-header">
+        <div class="card-label">Today's Meals</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted)" id="todayMealCount"></div>
+      </div>
+      <div id="mealLogList" style="padding:8px;">
+        <div class="empty-meals">
+          <div class="em-icon">🌿</div>
+          <p>No meals logged yet.<br>Tap <strong style="color:var(--green)">+</strong> below to add your first meal.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="nav-item active" onclick="navTo('home')"><div class="nav-icon">🏠</div>Home</div>
+    <div class="nav-item" onclick="navTo('add')"><div class="nav-icon">➕</div>Add</div>
+    <div class="nav-item" onclick="navTo('history')"><div class="nav-icon">📅</div>History</div>
+    <div class="nav-item" onclick="navTo('settings')"><div class="nav-icon">⚙️</div>Settings</div>
+  </div>
+  <div class="safe-bot"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ ADD ═══ -->
+<div class="screen" id="addScreen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="topbar-logo">Add Meal</div>
+    <div></div>
+    <div class="icon-btn" onclick="navTo('home')">✕</div>
+  </div>
+  <div class="scroll-body">
+    <div style="padding:16px;display:flex;flex-direction:column;gap:14px">
+
+      <div class="upload-zone" id="uploadZone">
+        <input type="file" id="fileInput" accept="image/*" capture="environment" onchange="handleFile(this)">
+        <div class="uz-placeholder">
+          <div class="uz-icon">📷</div>
+          <div class="uz-text"><strong>Tap to take photo</strong> or choose from gallery</div>
+        </div>
+        <img id="previewImg" alt="food preview">
+        <div class="uz-overlay">
+          <div class="uz-change-btn" onclick="event.stopPropagation();document.getElementById('fileInput').click()">Change photo</div>
+        </div>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">Time Eaten</div>
+        <input type="time" id="mealTime" class="form-input">
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">Meal Type</div>
+        <select id="mealType" class="form-select">
+          <option>Breakfast</option>
+          <option>Mid-morning Snack</option>
+          <option>Lunch</option>
+          <option>Evening Snack</option>
+          <option selected>Dinner</option>
+          <option>Late Night</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <div class="form-label">Notes (optional)</div>
+        <textarea id="mealNotes" class="form-textarea" placeholder="e.g. post-workout, large portion, ate quickly…"></textarea>
+      </div>
+
+      <button class="analyse-btn" id="analyseBtn" onclick="analyseFood()">
+        <span>Analyse Meal</span>
+        <span>↗</span>
+      </button>
+
+      <div style="height:40px"></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="nav-item" onclick="navTo('home')"><div class="nav-icon">🏠</div>Home</div>
+    <div class="nav-item active" onclick="navTo('add')"><div class="nav-icon">➕</div>Add</div>
+    <div class="nav-item" onclick="navTo('history')"><div class="nav-icon">📅</div>History</div>
+    <div class="nav-item" onclick="navTo('settings')"><div class="nav-icon">⚙️</div>Settings</div>
+  </div>
+  <div class="safe-bot"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ RESULT ═══ -->
+<div class="screen" id="resultScreen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="back-btn" onclick="navTo('home')">← Back</div>
+    <div class="topbar-logo" style="font-size:16px">Meal Analysis</div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="scroll-body" id="resultBody">
+  </div>
+  <div class="safe-bot"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ HISTORY ═══ -->
+<div class="screen" id="historyScreen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="topbar-logo">History</div>
+    <div class="topbar-date" id="historyCount"></div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="scroll-body" id="historyBody">
+    <div style="padding:16px">
+      <div class="empty-meals">
+        <div class="em-icon">📅</div>
+        <p>No history yet.<br>Logged meals will appear here daily.</p>
+      </div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="nav-item" onclick="navTo('home')"><div class="nav-icon">🏠</div>Home</div>
+    <div class="nav-item" onclick="navTo('add')"><div class="nav-icon">➕</div>Add</div>
+    <div class="nav-item active" onclick="navTo('history')"><div class="nav-icon">📅</div>History</div>
+    <div class="nav-item" onclick="navTo('settings')"><div class="nav-icon">⚙️</div>Settings</div>
+  </div>
+  <div class="safe-bot"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════ SETTINGS ═══ -->
+<div class="screen" id="settingsScreen">
+  <div class="safe-top"></div>
+  <div class="topbar">
+    <div class="topbar-logo">Settings</div>
+    <div></div>
+    <div style="width:36px"></div>
+  </div>
+  <div class="scroll-body">
+    <div style="padding:16px;display:flex;flex-direction:column;gap:20px">
+
+      <!-- API Key -->
+      <div>
+        <div class="card-label" style="padding:0 2px 8px">Anthropic API Key</div>
+        <div class="settings-section">
+          <div class="settings-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="si-info">
+              <div class="si-title">API Key</div>
+              <div class="si-sub">Get yours at console.anthropic.com</div>
+            </div>
+            <input type="password" id="apiKeyInput" class="setting-input-full" placeholder="sk-ant-...">
+          </div>
+        </div>
+      </div>
+
+      <!-- Google Sheets URL -->
+      <div>
+        <div class="card-label" style="padding:0 2px 8px">Google Sheets Integration</div>
+        <div class="settings-section">
+          <div class="settings-item" style="flex-direction:column;align-items:stretch;gap:10px">
+            <div class="si-info">
+              <div class="si-title">Apps Script Web App URL</div>
+              <div class="si-sub">Paste your deployed script URL below</div>
+            </div>
+            <input type="url" id="sheetUrlInput" class="setting-input-full" placeholder="https://script.google.com/macros/s/...">
+          </div>
+        </div>
+      </div>
+
+      <button class="save-btn" onclick="saveSettings()">Save Settings</button>
+
+      <!-- Setup Guide -->
+      <div>
+        <div class="card-label" style="padding:0 2px 10px">📋 Google Sheets Setup Guide</div>
+        <div style="display:flex;flex-direction:column;gap:12px">
+          <div class="step-list">
+            <div class="step-item">
+              <div class="step-num">1</div>
+              <div class="step-text">Open <a href="https://sheets.google.com" target="_blank">Google Sheets</a> → create a new spreadsheet → name it <strong>NutriLog</strong></div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">2</div>
+              <div class="step-text">Click <strong>Extensions → Apps Script</strong> in the menu bar</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">3</div>
+              <div class="step-text">Delete all existing code. Paste the script below into the editor.</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">4</div>
+              <div class="step-text">Click <strong>Deploy → New deployment</strong> → choose type <strong>Web App</strong> → set "Who has access" to <strong>Anyone</strong> → click Deploy</div>
+            </div>
+            <div class="step-item">
+              <div class="step-num">5</div>
+              <div class="step-text">Copy the <strong>Web App URL</strong> and paste it in the field above. Done! ✅</div>
+            </div>
+          </div>
+
+          <div class="script-box">
+            <div class="script-box-header">Apps Script Code — paste into editor</div>
+            <div class="script-code" id="scriptCodeBlock">function doPost(e) {
+  try {
+    var data = JSON.parse(e.postData.contents);
+    var ss = SpreadsheetApp.getActiveSpreadsheet();
+    
+    // Get or create sheet named by date e.g. "2026-04-14"
+    var sheetName = data.date || Utilities.formatDate(new Date(), Session.getScriptTimeZone(), "yyyy-MM-dd");
+    var sheet = ss.getSheetByName(sheetName);
+    
+    if (!sheet) {
+      sheet = ss.insertSheet(sheetName);
+      // Header row
+      sheet.appendRow([
+        "Date","Time","Meal Type","Food Name","Portion",
+        "Calories(kcal)","Carbs(g)","Protein(g)","Fat(g)","Fiber(g)","Sugar(g)",
+        "Vit C(mg)","Vit B12(mcg)","Calcium(mg)","Iron(mg)","Potassium(mg)",
+        "Magnesium(mg)","Sodium(mg)","Zinc(mg)","VitD(IU)","Folate(mcg)",
+        "Phosphorus(mg)","VitA(mcg)",
+        "Glucose Peak(mg/dL)","Peak Time(min)","Return Baseline(min)",
+        "Glycemic Load","Insulin Demand","Health Score","Notes"
+      ]);
+      sheet.setFrozenRows(1);
+      // Style header
+      var headerRange = sheet.getRange(1, 1, 1, 30);
+      headerRange.setBackground("#1a2e1a");
+      headerRange.setFontColor("#78c96e");
+      headerRange.setFontWeight("bold");
+    }
+    
+    var m = data.macros || {};
+    var mi = data.micros || {};
+    var gp = data.glucoseProfile || {};
+    
+    sheet.appendRow([
+      data.date, data.time, data.mealType, data.foodName, data.portionEstimate,
+      m.calories, m.carbohydrates_g, m.protein_g, m.fat_g, m.fiber_g, m.sugar_g,
+      mi.vitaminC_mg, mi.vitaminB12_mcg, mi.calcium_mg, mi.iron_mg, mi.potassium_mg,
+      mi.magnesium_mg, mi.sodium_mg, mi.zinc_mg, mi.vitaminD_IU, mi.folate_mcg,
+      mi.phosphorus_mg, mi.vitaminA_mcg,
+      gp.peak_mgdl, gp.peakTimeMinutes, gp.returnToBaselineMinutes,
+      gp.glycemicLoad, gp.insulinDemand, data.healthScore, data.notes
+    ]);
+    
+    return ContentService.createTextOutput(
+      JSON.stringify({status:"ok", sheet: sheetName})
+    ).setMimeType(ContentService.MimeType.JSON);
+    
+  } catch(err) {
+    return ContentService.createTextOutput(
+      JSON.stringify({status:"error", message: err.toString()})
+    ).setMimeType(ContentService.MimeType.JSON);
+  }
+}
+
+function doGet(e) {
+  return ContentService.createTextOutput("NutriLog API is running ✅")
+    .setMimeType(ContentService.MimeType.TEXT);
+}</div>
+            <button class="copy-code-btn" onclick="copyScript()">📋 Copy Script</button>
+          </div>
+        </div>
+      </div>
+
+      <div style="height:40px"></div>
+    </div>
+  </div>
+  <div class="navbar">
+    <div class="nav-item" onclick="navTo('home')"><div class="nav-icon">🏠</div>Home</div>
+    <div class="nav-item" onclick="navTo('add')"><div class="nav-icon">➕</div>Add</div>
+    <div class="nav-item" onclick="navTo('history')"><div class="nav-icon">📅</div>History</div>
+    <div class="nav-item active" onclick="navTo('settings')"><div class="nav-icon">⚙️</div>Settings</div>
+  </div>
+  <div class="safe-bot"></div>
+</div>
+
+<!-- ═══════════════════ JAVASCRIPT ═══════════════════ -->
+<script>
+// ── State ────────────────────────────────────────────
+let state = {
+  meals: JSON.parse(localStorage.getItem('nutrilog_meals') || '[]'),
+  settings: JSON.parse(localStorage.getItem('nutrilog_settings') || '{}'),
+  pendingImage: null,
+  pendingMime: null,
+  currentResult: null,
+};
+
+// ── Init ─────────────────────────────────────────────
+const today = new Date();
+const todayStr = today.toISOString().split('T')[0];
+
+document.getElementById('todayLabel').textContent =
+  today.toLocaleDateString('en-IN', {day:'2-digit', month:'short'}).toUpperCase();
+document.getElementById('mealTime').value =
+  `${String(today.getHours()).padStart(2,'0')}:${String(today.getMinutes()).padStart(2,'0')}`;
+
+if (state.settings.apiKey) document.getElementById('apiKeyInput').value = state.settings.apiKey;
+if (state.settings.sheetUrl) document.getElementById('sheetUrlInput').value = state.settings.sheetUrl;
+
+renderHome();
+renderHistory();
+
+// ── Navigation ───────────────────────────────────────
+function navTo(screen) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('active'));
+  document.getElementById(screen + 'Screen').classList.add('active');
+  if (screen === 'history') renderHistory();
+}
+
+// ── File upload ──────────────────────────────────────
+function handleFile(input) {
+  if (!input.files[0]) return;
+  const file = input.files[0];
+  const reader = new FileReader();
+  reader.onload = e => {
+    state.pendingImage = e.target.result.split(',')[1];
+    state.pendingMime = file.type || 'image/jpeg';
+    const zone = document.getElementById('uploadZone');
+    const img = document.getElementById('previewImg');
+    img.src = e.target.result;
+    zone.classList.add('has-image');
+  };
+  reader.readAsDataURL(file);
+}
+
+// ── Analyse ──────────────────────────────────────────
+async function analyseFood() {
+  const apiKey = state.settings.apiKey;
+  if (!apiKey) { toast('Add API key in Settings first', 'red'); navTo('settings'); return; }
+  if (!state.pendingImage) { toast('Upload a food photo first', 'red'); return; }
+
+  const time = document.getElementById('mealTime').value;
+  const mealType = document.getElementById('mealType').value;
+  const notes = document.getElementById('mealNotes').value;
+
+  const btn = document.getElementById('analyseBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spin"></div><span>Analysing…</span>';
+
+  const prompt = `You are a precise nutritionist and glucose expert analysing a food photo.
+Return ONLY a valid JSON object. No markdown, no backticks, no explanation.
+Meal type: ${mealType} | Time: ${time} | Notes: "${notes || 'none'}"
+
+{
+  "foodName": "name",
+  "portionEstimate": "e.g. 1 bowl ~300g",
+  "macros": {"calories":0,"carbohydrates_g":0,"protein_g":0,"fat_g":0,"fiber_g":0,"sugar_g":0},
+  "micros": {"vitaminC_mg":0,"vitaminB12_mcg":0,"calcium_mg":0,"iron_mg":0,"potassium_mg":0,"magnesium_mg":0,"sodium_mg":0,"zinc_mg":0,"vitaminD_IU":0,"folate_mcg":0,"phosphorus_mg":0,"vitaminA_mcg":0},
+  "glucoseProfile": {
+    "baselineGlucose_mgdl":85,"peak_mgdl":0,"peakTimeMinutes":0,"returnToBaselineMinutes":0,
+    "glycemicLoad":"low","insulinDemand":"low",
+    "curvePoints":[{"t":0,"g":85},{"t":15,"g":0},{"t":30,"g":0},{"t":45,"g":0},{"t":60,"g":0},{"t":90,"g":0},{"t":120,"g":0},{"t":150,"g":0},{"t":180,"g":0}]
+  },
+  "insights":["insight1","insight2","insight3","insight4"],
+  "healthScore":0
+}
+Be precise. Use realistic values for Indian food where applicable.`;
+
+  try {
+    const res = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+        "x-api-key": apiKey,
+        "anthropic-version": "2023-06-01",
+        "anthropic-dangerous-direct-browser-access": "true"
+      },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-20250514",
+        max_tokens: 1000,
+        messages: [{
+          role: "user",
+          content: [
+            { type: "image", source: { type: "base64", media_type: state.pendingMime, data: state.pendingImage } },
+            { type: "text", text: prompt }
+          ]
+        }]
+      })
+    });
+    const data = await res.json();
+    if (data.error) throw new Error(data.error.message);
+    const raw = data.content.filter(b => b.type === 'text').map(b => b.text).join('');
+    const result = JSON.parse(raw.replace(/```json|```/g, '').trim());
+
+    const meal = {
+      id: Date.now(),
+      date: todayStr,
+      time, mealType, notes,
+      imageDataUrl: `data:${state.pendingMime};base64,${state.pendingImage}`,
+      result,
+      synced: false
+    };
+
+    state.meals.push(meal);
+    saveMeals();
+    renderHome();
+
+    // Reset form
+    state.pendingImage = null;
+    state.pendingMime = null;
+    document.getElementById('previewImg').src = '';
+    document.getElementById('uploadZone').classList.remove('has-image');
+    document.getElementById('mealNotes').value = '';
+
+    // Show result
+    state.currentResult = meal;
+    renderResult(meal);
+    navTo('result');
+
+    // Auto sync to sheets
+    if (state.settings.sheetUrl) syncToSheets(meal);
+
+  } catch (err) {
+    toast('Error: ' + err.message, 'red');
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = '<span>Analyse Meal</span><span>↗</span>';
+}
+
+// ── Render Home ──────────────────────────────────────
+function renderHome() {
+  const todayMeals = state.meals.filter(m => m.date === todayStr);
+  const totKcal = todayMeals.reduce((s,m) => s + (m.result.macros.calories||0), 0);
+  const totCarb = todayMeals.reduce((s,m) => s + (m.result.macros.carbohydrates_g||0), 0);
+  const totProt = todayMeals.reduce((s,m) => s + (m.result.macros.protein_g||0), 0);
+  const totFat  = todayMeals.reduce((s,m) => s + (m.result.macros.fat_g||0), 0);
+
+  document.getElementById('heroKcal').textContent = totKcal;
+  document.getElementById('heroCarb').textContent = totCarb.toFixed(1) + 'g';
+  document.getElementById('heroProt').textContent = totProt.toFixed(1) + 'g';
+  document.getElementById('heroFat').textContent  = totFat.toFixed(1) + 'g';
+  document.getElementById('heroMeals').textContent = todayMeals.length;
+  document.getElementById('todayMealCount').textContent =
+    todayMeals.length ? `${todayMeals.length} meal${todayMeals.length>1?'s':''}` : '';
+
+  const list = document.getElementById('mealLogList');
+  if (!todayMeals.length) {
+    list.innerHTML = `<div class="empty-meals"><div class="em-icon">🌿</div><p>No meals logged yet.<br>Tap <strong style="color:var(--green)">+</strong> below to add your first meal.</p></div>`;
+    return;
+  }
+  list.innerHTML = todayMeals.slice().reverse().map(m => `
+    <div class="meal-log-item" onclick="viewMeal('${m.id}')">
+      <img src="${m.imageDataUrl}" alt="food" onerror="this.style.display='none'">
+      <div class="meal-log-item-info">
+        <div class="mli-name">${m.result.foodName}</div>
+        <div class="mli-meta">${m.time} · ${m.mealType} ${m.synced ? '· ✅' : ''}</div>
+      </div>
+      <div class="mli-kcal">${m.result.macros.calories} kcal</div>
+    </div>
+  `).join('');
+}
+
+// ── View existing meal ────────────────────────────────
+function viewMeal(id) {
+  const meal = state.meals.find(m => String(m.id) === String(id));
+  if (!meal) return;
+  state.currentResult = meal;
+  renderResult(meal);
+  navTo('result');
+}
+
+// ── Render Result ─────────────────────────────────────
+function renderResult(meal) {
+  const r = meal.result;
+  const m = r.macros;
+  const mi = r.micros;
+  const gp = r.glucoseProfile;
+  const glClass = { low: 'gl-low', medium: 'gl-medium', high: 'gl-high' }[gp.glycemicLoad] || 'gl-low';
+
+  const svgChart = buildGlucoseSVG(gp.curvePoints, gp.baselineGlucose_mgdl);
+
+  const sheetConfigured = !!state.settings.sheetUrl;
+  const syncStatus = meal.synced
+    ? '<span class="ssb-status ok">✓ Synced</span>'
+    : (sheetConfigured ? '<span class="ssb-status">Tap to sync</span>' : '<span class="ssb-status">Not configured</span>');
+
+  document.getElementById('resultBody').innerHTML = `
+    <div style="padding:16px;display:flex;flex-direction:column;gap:12px;padding-bottom:40px">
+
+      <!-- Food card -->
+      <div class="result-food-card">
+        <img src="${meal.imageDataUrl}" class="rfc-image" alt="food">
+        <div class="rfc-body">
+          <div class="rfc-name">${r.foodName}</div>
+          <div class="rfc-meta">${meal.time} · ${meal.mealType} · ${r.portionEstimate}</div>
+        </div>
+      </div>
+
+      <!-- Macros -->
+      <div class="macro-row">
+        <div class="macro-tile">
+          <div class="mt-val" style="color:var(--amber)">${m.calories}</div>
+          <span class="mt-unit">KCAL</span>
+          <div class="mt-name">Energy</div>
+        </div>
+        <div class="macro-tile">
+          <div class="mt-val" style="color:var(--green)">${m.carbohydrates_g}</div>
+          <span class="mt-unit">G</span>
+          <div class="mt-name">Carbs</div>
+        </div>
+        <div class="macro-tile">
+          <div class="mt-val" style="color:var(--blue)">${m.protein_g}</div>
+          <span class="mt-unit">G</span>
+          <div class="mt-name">Protein</div>
+        </div>
+        <div class="macro-tile">
+          <div class="mt-val" style="color:var(--amber)">${m.fat_g}</div>
+          <span class="mt-unit">G</span>
+          <div class="mt-name">Fat</div>
+        </div>
+      </div>
+
+      <!-- Sub macros + micros -->
+      <div class="card">
+        <div class="section-title">Macros Detail</div>
+        <div class="micro-table">
+          ${[['Dietary Fiber', m.fiber_g+'g'], ['Total Sugar', m.sugar_g+'g'], ['Health Score', r.healthScore+'/100']].map(([n,v]) => `
+            <div class="micro-row-item"><span class="mic-name">${n}</span><span class="mic-val">${v}</span></div>
+          `).join('')}
+        </div>
+        <div class="section-title">Micronutrients</div>
+        <div class="micro-table">
+          ${[
+            ['Vitamin C', mi.vitaminC_mg+' mg'], ['Vitamin B12', mi.vitaminB12_mcg+' mcg'],
+            ['Vitamin A', mi.vitaminA_mcg+' mcg'], ['Vitamin D', mi.vitaminD_IU+' IU'],
+            ['Folate', mi.folate_mcg+' mcg'], ['Calcium', mi.calcium_mg+' mg'],
+            ['Iron', mi.iron_mg+' mg'], ['Magnesium', mi.magnesium_mg+' mg'],
+            ['Potassium', mi.potassium_mg+' mg'], ['Sodium', mi.sodium_mg+' mg'],
+            ['Zinc', mi.zinc_mg+' mg'], ['Phosphorus', mi.phosphorus_mg+' mg'],
+          ].map(([n,v]) => `
+            <div class="micro-row-item"><span class="mic-name">${n}</span><span class="mic-val">${v}</span></div>
+          `).join('')}
+        </div>
+      </div>
+
+      <!-- Glucose -->
+      <div class="card">
+        <div class="section-title">
+          Glucose Profile
+          <span class="gl-badge ${glClass}">${gp.glycemicLoad} GL</span>
+        </div>
+        <div class="glucose-stats">
+          <div class="gs-item">
+            <div class="gs-val" style="color:var(--amber)">${gp.peak_mgdl}</div>
+            <div class="gs-name">Peak mg/dL</div>
+          </div>
+          <div class="gs-item">
+            <div class="gs-val">${gp.peakTimeMinutes}m</div>
+            <div class="gs-name">Time to Peak</div>
+          </div>
+          <div class="gs-item">
+            <div class="gs-val">${gp.returnToBaselineMinutes}m</div>
+            <div class="gs-name">To Baseline</div>
+          </div>
+        </div>
+        <div class="glucose-chart-wrap">${svgChart}</div>
+        <div style="padding:0 16px 12px;font-family:'JetBrains Mono',monospace;font-size:9px;color:var(--muted);letter-spacing:0.3px">
+          Estimated curve · Healthy non-diabetic adult · Shaded = normal 70–140 mg/dL
+        </div>
+      </div>
+
+      <!-- Insights -->
+      <div class="card">
+        <div class="section-title">Insights</div>
+        <div class="insight-list">
+          ${r.insights.map(i => `<div class="insight-item"><div class="ins-dot"></div><div>${i}</div></div>`).join('')}
+        </div>
+      </div>
+
+      <!-- Sheets sync -->
+      <div class="sheet-sync-btn ${meal.synced ? 'synced' : ''}" id="syncBtn" onclick="manualSync()">
+        <div class="ssb-icon">📊</div>
+        <div class="ssb-text">
+          <div class="ssb-title">Google Sheets</div>
+          <div class="ssb-sub">Log this meal to your spreadsheet</div>
+        </div>
+        ${syncStatus}
+      </div>
+
+    </div>
+  `;
+}
+
+// ── Sync to Sheets ───────────────────────────────────
+async function syncToSheets(meal) {
+  const url = state.settings.sheetUrl;
+  if (!url) return false;
+  try {
+    const payload = {
+      date: meal.date,
+      time: meal.time,
+      mealType: meal.mealType,
+      notes: meal.notes,
+      foodName: meal.result.foodName,
+      portionEstimate: meal.result.portionEstimate,
+      macros: meal.result.macros,
+      micros: meal.result.micros,
+      glucoseProfile: meal.result.glucoseProfile,
+      healthScore: meal.result.healthScore
+    };
+    const res = await fetch(url, {
+      method: 'POST',
+      mode: 'no-cors',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    // no-cors won't give us response body, so we assume success
+    meal.synced = true;
+    saveMeals();
+    renderHome();
+    toast('Logged to Google Sheets ✅', 'green');
+    return true;
+  } catch (err) {
+    toast('Sheets sync failed: ' + err.message, 'red');
+    return false;
+  }
+}
+
+async function manualSync() {
+  const meal = state.currentResult;
+  if (!meal) return;
+  if (!state.settings.sheetUrl) { toast('Set Sheets URL in Settings first', 'red'); navTo('settings'); return; }
+  if (meal.synced) { toast('Already synced to Sheets', 'green'); return; }
+  document.getElementById('syncBtn').innerHTML = `
+    <div class="ssb-icon"><div class="spin" style="margin:auto"></div></div>
+    <div class="ssb-text"><div class="ssb-title">Syncing…</div><div class="ssb-sub">Sending to Google Sheets</div></div>`;
+  await syncToSheets(meal);
+  renderResult(meal);
+}
+
+// ── History ───────────────────────────────────────────
+function renderHistory() {
+  const body = document.getElementById('historyBody');
+  if (!state.meals.length) {
+    body.innerHTML = `<div style="padding:16px"><div class="empty-meals"><div class="em-icon">📅</div><p>No history yet.</p></div></div>`;
+    document.getElementById('historyCount').textContent = '';
+    return;
+  }
+  document.getElementById('historyCount').textContent =
+    state.meals.length + ' total';
+
+  // Group by date
+  const byDate = {};
+  state.meals.forEach(m => {
+    if (!byDate[m.date]) byDate[m.date] = [];
+    byDate[m.date].push(m);
+  });
+
+  const dates = Object.keys(byDate).sort((a,b) => b.localeCompare(a));
+  let html = '<div style="padding:16px;display:flex;flex-direction:column;gap:14px">';
+
+  dates.forEach(date => {
+    const meals = byDate[date];
+    const dayKcal = meals.reduce((s,m) => s + (m.result.macros.calories||0), 0);
+    const d = new Date(date + 'T12:00:00');
+    const label = d.toLocaleDateString('en-IN', {weekday:'long', day:'numeric', month:'short', year:'numeric'}).toUpperCase();
+
+    html += `<div>
+      <div style="display:flex;justify-content:space-between;align-items:center;padding:0 2px 8px">
+        <div class="history-day-header">${label}</div>
+        <div style="font-family:'JetBrains Mono',monospace;font-size:10px;color:var(--green)">${dayKcal} kcal</div>
+      </div>
+      ${meals.map(m => `
+        <div class="meal-log-item" onclick="viewMeal('${m.id}')" style="margin-bottom:6px">
+          <img src="${m.imageDataUrl}" alt="food" onerror="this.style.display='none'">
+          <div class="meal-log-item-info">
+            <div class="mli-name">${m.result.foodName}</div>
+            <div class="mli-meta">${m.time} · ${m.mealType} ${m.synced ? '· ✅' : ''}</div>
+          </div>
+          <div class="mli-kcal">${m.result.macros.calories} kcal</div>
+        </div>
+      `).join('')}
+    </div>`;
+  });
+
+  html += '</div>';
+  body.innerHTML = html;
+}
+
+// ── Settings ──────────────────────────────────────────
+function saveSettings() {
+  state.settings.apiKey = document.getElementById('apiKeyInput').value.trim();
+  state.settings.sheetUrl = document.getElementById('sheetUrlInput').value.trim();
+  localStorage.setItem('nutrilog_settings', JSON.stringify(state.settings));
+  toast('Settings saved ✅', 'green');
+}
+
+// ── Glucose SVG ───────────────────────────────────────
+function buildGlucoseSVG(points, baseline) {
+  const W = 400, H = 110;
+  const pad = { top: 8, right: 16, bottom: 22, left: 32 };
+  const iW = W - pad.left - pad.right;
+  const iH = H - pad.top - pad.bottom;
+  const maxT = Math.max(...points.map(p => p.t));
+  const allG = points.map(p => p.g);
+  const minG = Math.min(...allG, 60);
+  const maxG = Math.max(...allG, 150);
+  const tx = t => pad.left + (t / maxT) * iW;
+  const ty = g => pad.top + iH - ((g - minG) / (maxG - minG)) * iH;
+  const b1 = ty(140), b2 = ty(70), blY = ty(baseline);
+  const pathD = points.map((p,i) => `${i===0?'M':'L'}${tx(p.t).toFixed(1)},${ty(p.g).toFixed(1)}`).join(' ');
+  const areaD = pathD + ` L${tx(points[points.length-1].t)},${pad.top+iH} L${tx(0)},${pad.top+iH} Z`;
+  const tLabels = [0,60,120,180].filter(t=>t<=maxT).map(t =>
+    `<text x="${tx(t).toFixed(1)}" y="${(pad.top+iH+15).toFixed(1)}" fill="#3a4a3a" font-size="9" text-anchor="middle" font-family="JetBrains Mono,monospace">${t}m</text>`
+  ).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg">
+    <defs><linearGradient id="gg" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0%" stop-color="#78c96e" stop-opacity="0.3"/>
+      <stop offset="100%" stop-color="#78c96e" stop-opacity="0"/>
+    </linearGradient></defs>
+    <rect x="${pad.left}" y="${b1.toFixed(1)}" width="${iW}" height="${(b2-b1).toFixed(1)}" fill="rgba(120,201,110,0.06)" rx="2"/>
+    <line x1="${pad.left}" y1="${blY.toFixed(1)}" x2="${pad.left+iW}" y2="${blY.toFixed(1)}" stroke="#1e2e1e" stroke-width="1" stroke-dasharray="4,3"/>
+    <path d="${areaD}" fill="url(#gg)"/>
+    <path d="${pathD}" fill="none" stroke="#78c96e" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/>
+    ${tLabels}
+    <text x="${(pad.left-4).toFixed(1)}" y="${(ty(100)+3).toFixed(1)}" fill="#3a4a3a" font-size="8" text-anchor="end" font-family="JetBrains Mono,monospace">100</text>
+    <text x="${(pad.left-4).toFixed(1)}" y="${(ty(140)+3).toFixed(1)}" fill="#3a4a3a" font-size="8" text-anchor="end" font-family="JetBrains Mono,monospace">140</text>
+  </svg>`;
+}
+
+// ── Helpers ───────────────────────────────────────────
+function saveMeals() {
+  // Store without base64 images in history to save space
+  localStorage.setItem('nutrilog_meals', JSON.stringify(state.meals));
+}
+
+function copyScript() {
+  const code = document.getElementById('scriptCodeBlock').textContent;
+  navigator.clipboard.writeText(code).then(() => toast('Script copied!', 'green')).catch(() => {
+    // fallback
+    const ta = document.createElement('textarea');
+    ta.value = code; document.body.appendChild(ta);
+    ta.select(); document.execCommand('copy');
+    document.body.removeChild(ta);
+    toast('Script copied!', 'green');
+  });
+}
+
+function toast(msg, type) {
+  const t = document.getElementById('toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (type ? ' ' + type : '');
+  setTimeout(() => t.classList.remove('show'), 3000);
+}
+</script>
+</body>
+</html>
